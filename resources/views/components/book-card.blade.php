@@ -1,10 +1,10 @@
 @props(['book'])
 <a href="{{ route('books.show', $book) }}" class="book-card">
+    <x-rating-stars :book="$book" />
     <x-book-cover :book="$book" />
     <div class="book-info">
         <h3>{{ $book->title }}</h3>
         <div class="author">{{ $book->author }}</div>
-        <x-rating-stars :book="$book" />
         <div class="book-meta">
             @if ($book->category)
                 <span class="chip">{{ $book->category->localizedName() }}</span>

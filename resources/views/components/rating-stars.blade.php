@@ -1,7 +1,23 @@
-{{-- The average rating of a book whose rating summary is loaded, e.g. "★ 4.3 (12)". Empty until someone rates it. --}}
+{{--
+    Five stars filled up to the average rating (a 4.5 average fills half of the last star), then the
+    number of ratings. Books nobody rated show grey stars. Needs the book's rating summary to be loaded.
+--}}
 @props(['book'])
-@if ($book->ratings_count)
-    <span {{ $attributes->class('rating') }} title="{{ trans_choice(':count rating|:count ratings', $book->ratings_count) }}">
-        <x-icon name="star" /> {{ number_format($book->averageRating(), 1) }} <small>({{ number_format($book->ratings_count) }})</small>
+@php
+    $average = $book->averageRating() ?? 0;
+    $label = $book->ratings_count
+        ? __('Rated :stars out of 5', ['stars' => number_format($average, 1)])
+        : __('No ratings yet');
+@endphp
+<div {{ $attributes->class('rating') }} title="{{ $label }}">
+    <span class="stars" role="img" aria-label="{{ $label }}">
+        @foreach (['stars-empty', 'stars-filled'] as $layer)
+            <span class="{{ $layer }}" @if ($layer === 'stars-filled') style="width: {{ $average / \App\Models\Rating::MAX_STARS * 100 }}%;" @endif>
+                @foreach (range(1, \App\Models\Rating::MAX_STARS) as $star)
+                    <x-icon name="star" />
+                @endforeach
+            </span>
+        @endforeach
     </span>
-@endif
+    <small>({{ number_format($book->ratings_count) }})</small>
+</div>

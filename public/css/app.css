@@ -167,9 +167,14 @@ p { margin: 0 0 1rem; }
 .book-meta span { display: inline-flex; align-items: center; gap: .3rem; }
 
 /* ---------- Ratings / comments ---------- */
-.rating { display: inline-flex; align-items: center; gap: .25rem; font-size: .825rem; font-weight: 600; }
-.rating small { color: var(--muted); font-weight: 400; }
-.rating .icon, .rating-summary .icon { color: var(--accent); fill: currentColor; }
+.rating { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-bottom: .6rem; }
+.rating small { color: var(--muted); font-size: .85rem; }
+.stars { position: relative; display: inline-block; font-size: 1.05rem; line-height: 1; }
+.stars > span { display: flex; }
+.stars .icon { fill: currentColor; }
+.stars-empty { color: #cbd5e1; }
+.stars .stars-filled { position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; color: var(--accent); }
+.rating-summary .icon { color: var(--accent); fill: currentColor; }
 .rating-box { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
 .rating-summary, .rating-input { display: flex; align-items: center; gap: .5rem; }
 .rating-buttons { display: flex; }

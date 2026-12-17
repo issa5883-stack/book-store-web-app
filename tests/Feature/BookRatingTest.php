@@ -67,6 +67,13 @@ class BookRatingTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_unrated_books_show_empty_stars_on_their_card(): void
+    {
+        Book::factory()->create();
+
+        $this->get(route('books.index'))->assertOk()->assertSee('No ratings yet')->assertSee('width: 0%', false)->assertSee('(0)');
+    }
+
     public function test_average_and_number_of_ratings_are_displayed(): void
     {
         $book = Book::factory()->create();
@@ -75,6 +82,6 @@ class BookRatingTest extends TestCase
         }
 
         $this->get(route('books.show', $book))->assertOk()->assertSee('4.3')->assertSee('3 ratings');
-        $this->get(route('books.index'))->assertOk()->assertSee('4.3')->assertSee('(3)');
+        $this->get(route('books.index'))->assertOk()->assertSee('Rated 4.3 out of 5')->assertSee('width: 86%', false)->assertSee('(3)');
     }
 }
