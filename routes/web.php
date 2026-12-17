@@ -3,10 +3,15 @@
 use App\Http\Controllers\Admin\AdminBookController;
 use App\Http\Controllers\Admin\BookRequestController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CommentController as AdminCommentController;
+use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BookRatingController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\UserBookController;
 use Illuminate\Support\Facades\Route;
@@ -31,14 +36,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/sign_up', [AuthController::class, 'signUp'])->name('sign_up.submit');
     Route::get('/login', [AuthController::class, 'showSignIn'])->name('login');
     Route::post('/login', [AuthController::class, 'signIn'])->name('login.submit');
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 });
 
 /*
-| Logged-in users: read / download books and submit books as requests for admin approval
+| Logged-in users: read / download, rate and comment on books, and submit books as requests for admin approval
 */
 Route::middleware('auth')->group(function () {
     Route::get('/books/{book}/read', [BookController::class, 'read'])->name('books.read');
     Route::get('/books/{book}/download', [BookController::class, 'download'])->name('books.download');
+    Route::put('/books/{book}/rating', [BookRatingController::class, 'update'])->name('books.rating.update');
+    Route::post('/books/{book}/comments', [CommentController::class, 'store'])->middleware('throttle:10,1')->name('books.comments.store');
+    Route::resource('comments', CommentController::class)->only(['update', 'destroy']);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('my-books', UserBookController::class)
         ->parameters(['my-books' => 'book'])
@@ -64,4 +74,6 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
 
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('users', UserController::class)->only(['index', 'destroy']);
+    Route::resource('comments', AdminCommentController::class)->only(['index', 'destroy']);
+    Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
 });

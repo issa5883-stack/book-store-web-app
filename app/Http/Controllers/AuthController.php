@@ -56,6 +56,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $this->connectPendingGoogleAccount($request);
 
             return redirect()->intended(route('my-books.index'));
         }
@@ -70,5 +71,21 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    /**
+     * Finish a Google sign-in that was waiting for the account's password (see GoogleAuthController).
+     */
+    private function connectPendingGoogleAccount(Request $request): void
+    {
+        $pendingLink = $request->session()->pull('pending_google_link');
+        $user = $request->user();
+
+        if (! $pendingLink || $pendingLink['email'] !== $user->email || $user->google_id) {
+            return;
+        }
+
+        $user->linkGoogle($pendingLink['google_id']);
+        $request->session()->flash('success', __('Your Google account is now connected.'));
     }
 }

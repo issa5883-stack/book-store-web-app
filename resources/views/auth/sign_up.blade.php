@@ -34,5 +34,7 @@
 
     <div class="auth-divider"><span>{{ __('or') }}</span></div>
 
+    <x-google-button />
+
     <p class="auth-switch">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="auth-link">{{ __('Sign in') }}</a></p>
 @endsection

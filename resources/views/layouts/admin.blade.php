@@ -28,6 +28,7 @@
                         <span class="count-pill">{{ $pendingCount }}</span>
                     @endif
                 </a>
+                <a href="{{ route('admin.statistics.index') }}" @class(['active' => request()->routeIs('admin.statistics.*')])><x-icon name="chart" /> {{ __('User statistics') }}</a>
             </nav>
 
             <div class="side-label">{{ __('Library') }}</div>
@@ -36,6 +37,7 @@
                 <a href="{{ route('admin.books.create') }}" @class(['active' => request()->routeIs('admin.books.create')])><x-icon name="upload" /> {{ __('Upload a book') }}</a>
                 <a href="{{ route('admin.categories.index') }}" @class(['active' => request()->routeIs('admin.categories.*')])><x-icon name="tag" /> {{ __('Categories') }}</a>
                 <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])><x-icon name="users" /> {{ __('Users') }}</a>
+                <a href="{{ route('admin.comments.index') }}" @class(['active' => request()->routeIs('admin.comments.*')])><x-icon name="comment" /> {{ __('Comments') }}</a>
             </nav>
 
             <div class="side-label">{{ __('Other') }}</div>

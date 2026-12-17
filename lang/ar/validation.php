@@ -199,6 +199,8 @@ return [
         'cover' => 'صورة الغلاف',
         'pdf' => 'ملف PDF',
         'rejection_reason' => 'سبب الرفض',
+        'stars' => 'التقييم',
+        'body' => 'التعليق',
     ],
 
 ];

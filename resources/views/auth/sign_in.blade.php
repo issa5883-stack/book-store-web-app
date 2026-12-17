@@ -32,5 +32,7 @@
 
     <div class="auth-divider"><span>{{ __('or') }}</span></div>
 
+    <x-google-button />
+
     <p class="auth-switch">{{ __('New to BooksWeb?') }} <a href="{{ route('sign_up') }}" class="auth-link">{{ __('Create an account') }}</a></p>
 @endsection

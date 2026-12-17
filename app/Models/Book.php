@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -83,6 +84,59 @@ class Book extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class);
+    }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * Load the average rating and the number of ratings in the same query as the books.
+     *
+     * @param  Builder<Book>  $query
+     */
+    public function scopeWithRatingSummary(Builder $query): void
+    {
+        $query->withAvg('ratings', 'stars')->withCount('ratings');
+    }
+
+    /**
+     * Same as scopeWithRatingSummary(), for a book that is already loaded.
+     */
+    public function loadRatingSummary(): static
+    {
+        return $this->loadAvg('ratings', 'stars')->loadCount('ratings');
+    }
+
+    /**
+     * The average rating rounded to one decimal, or null when nobody rated the book.
+     * Requires the rating summary to be loaded.
+     */
+    public function averageRating(): ?float
+    {
+        return $this->ratings_avg_stars === null ? null : round((float) $this->ratings_avg_stars, 1);
+    }
+
+    /**
+     * Save the user's rating. Each user has one rating per book, so a new one replaces the old.
+     */
+    public function rateBy(User $user, int $stars): Rating
+    {
+        return $this->ratings()->updateOrCreate(['user_id' => $user->id], ['stars' => $stars]);
+    }
+
+    /**
+     * The stars this user gave the book, or null for guests and users who have not rated it.
+     */
+    public function starsFrom(?User $user): ?int
+    {
+        return $user ? $this->ratings()->where('user_id', $user->id)->first()?->stars : null;
     }
 
     /**

@@ -22,6 +22,8 @@
                     <h1>{{ $book->title }}</h1>
                     <div class="by">{{ __('by') }} <strong>{{ $book->author }}</strong></div>
 
+                    @include('books.rating')
+
                     <div class="btn-row">
                         <a href="{{ route('books.download', $book) }}" class="btn btn-primary btn-lg"><x-icon name="download" /> {{ __('Download PDF') }}</a>
                         <a href="{{ route('books.read', $book) }}" @auth target="_blank" @endauth class="btn btn-light btn-lg"><x-icon name="eye" /> {{ __('Read online') }}</a>
@@ -44,6 +46,8 @@
             </div>
         </div>
     </section>
+
+    @include('books.comments')
 
     @if ($relatedBooks->isNotEmpty())
         <section class="section" style="padding-top: 0;">
