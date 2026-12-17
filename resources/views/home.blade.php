@@ -131,6 +131,20 @@
         </section>
     @endif
 
+    @if ($topDownloaders->isNotEmpty() || $topRaters->isNotEmpty())
+        <section class="section" id="top-users" style="padding-top: 0;">
+            <div class="container">
+                <div class="section-head">
+                    <h2>{{ __('Top users') }}</h2>
+                </div>
+                <div class="top-users">
+                    <x-top-users icon="download" :title="__('Most downloads')" :users="$topDownloaders" count="downloads_count" label=":count download|:count downloads" />
+                    <x-top-users icon="star" :title="__('Most ratings')" :users="$topRaters" count="ratings_count" label=":count rating|:count ratings" />
+                </div>
+            </div>
+        </section>
+    @endif
+
     <section class="section" style="padding-top: 0;">
         <div class="container">
             <div class="cta-band">

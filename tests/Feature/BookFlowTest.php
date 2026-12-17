@@ -190,12 +190,15 @@ class BookFlowTest extends TestCase
         Storage::disk('public')->put('books/sample.pdf', '%PDF-1.4');
         $book = Book::factory()->create(['downloads' => 3]);
 
-        $this->actingAs(User::factory()->create())
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
             ->get(route('books.download', $book))
             ->assertOk()
             ->assertDownload();
 
         $this->assertSame(4, $book->refresh()->downloads);
+        $this->assertSame($book->id, $user->downloads()->sole()->book_id);
     }
 
     public function test_guest_cannot_read_or_download_a_book(): void

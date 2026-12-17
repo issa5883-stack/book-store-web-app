@@ -32,6 +32,13 @@
                             <span class="avatar">{{ mb_substr($comment->user->name, 0, 1) }}</span>
                             <div class="grow">
                                 <strong>{{ $comment->user->name }}</strong>
+                                @if ($stars = $authorStars->get($comment->user_id))
+                                    <span class="comment-stars" role="img" aria-label="{{ __('Rated :stars out of 5', ['stars' => $stars]) }}">
+                                        @foreach (range(\App\Models\Rating::MIN_STARS, \App\Models\Rating::MAX_STARS) as $star)
+                                            <x-icon name="star" @class(['on' => $star <= $stars]) />
+                                        @endforeach
+                                    </span>
+                                @endif
                                 <time class="muted small" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->translatedFormat('M d, Y') }}</time>
                                 <p class="description" dir="auto">{{ $comment->body }}</p>
 

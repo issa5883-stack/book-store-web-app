@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Admin;
 use App\Models\Book;
 use App\Models\Comment;
+use App\Models\Download;
 use App\Models\Login;
 use App\Models\Rating;
 use App\Models\User;
@@ -36,6 +37,8 @@ class UserStatisticsTest extends TestCase
         Book::factory()->count(4)->fromUser()->create(['user_id' => $users['Uploader']->id]);
         Comment::factory()->count(2)->for($users['Commenter'])->create();
         Comment::factory()->for($users['Rater'])->create();
+        Download::factory()->count(5)->for($users['Commenter'])->create();
+        Download::factory()->count(2)->for($users['Uploader'])->create();
         Login::factory()->count(6)->for($users['Visitor'])->create();
         Login::factory()->count(2)->for($users['Rater'])->create();
     }
@@ -45,6 +48,7 @@ class UserStatisticsTest extends TestCase
      */
     #[TestWith(['activity', ['Uploader', 'Rater', 'Commenter']])]
     #[TestWith(['ratings', ['Rater', 'Uploader']])]
+    #[TestWith(['downloads', ['Commenter', 'Uploader']])]
     #[TestWith(['uploads', ['Uploader']])]
     #[TestWith(['comments', ['Commenter', 'Rater']])]
     #[TestWith(['logins', ['Visitor', 'Rater']])]

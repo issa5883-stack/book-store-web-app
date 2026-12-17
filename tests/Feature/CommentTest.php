@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Admin;
 use App\Models\Book;
 use App\Models\Comment;
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -62,6 +63,22 @@ class CommentTest extends TestCase
         }
 
         $this->assertSame(0, Comment::count());
+    }
+
+    public function test_the_authors_rating_of_this_book_is_shown_beside_their_comment(): void
+    {
+        $book = Book::factory()->create();
+        $rater = User::factory()->create(['name' => 'Rating Reader']);
+        $other = User::factory()->create(['name' => 'Silent Reader']);
+        Comment::factory()->for($book)->for($other)->create(['body' => 'No stars from me']);
+        Comment::factory()->for($book)->for($rater)->create(['body' => 'Four stars from me']);
+        Rating::factory()->for($book)->for($rater)->create(['stars' => 4]);
+        Rating::factory()->for($other)->create(['stars' => 2]); // a different book
+
+        $this->get(route('books.show', $book))
+            ->assertOk()
+            ->assertSeeInOrder(['Rating Reader', 'Rated 4 out of 5', 'Four stars from me', 'Silent Reader', 'No stars from me'])
+            ->assertDontSee('Rated 2 out of 5');
     }
 
     public function test_comment_text_is_escaped(): void

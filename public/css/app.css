@@ -179,6 +179,9 @@ p { margin: 0 0 1rem; }
 .rating-buttons button:hover ~ button { color: #cbd5e1; }
 .list.comments li { align-items: flex-start; }
 .comments .description { margin: .25rem 0 0; font-size: .95rem; overflow-wrap: anywhere; }
+.comment-stars { display: inline-flex; gap: .1rem; margin-inline: .25rem; font-size: .85rem; color: #cbd5e1; vertical-align: -.1em; }
+.comment-stars .icon { fill: currentColor; }
+.comment-stars .icon.on { color: var(--accent); }
 .comment-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin-top: .75rem; }
 .comment-actions details[open] { flex-basis: 100%; }
 .comment-actions summary { list-style: none; }
@@ -515,6 +518,7 @@ html[lang="ar"] .brand { letter-spacing: 0; }
 
 .author-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
 .author-card { background: transparent; }
+.top-users { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.5rem; align-items: start; }
 
 .cta-band {
     display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;

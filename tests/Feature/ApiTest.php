@@ -97,14 +97,14 @@ class ApiTest extends TestCase
 
         $this->getJson(route('api.admin.statistics'))
             ->assertOk()
-            ->assertExactJson(['data' => ['users' => 1, 'ratings' => 0, 'uploads' => 0, 'comments' => 2, 'logins' => 0]]);
+            ->assertExactJson(['data' => ['users' => 1, 'ratings' => 0, 'downloads' => 0, 'uploads' => 0, 'comments' => 2, 'logins' => 0]]);
 
         $this->getJson(route('api.admin.leaderboard', ['metric' => 'comments']))
             ->assertOk()
             ->assertJsonPath('metric', 'comments')
             ->assertJsonPath('data.0', [
                 'id' => $user->id, 'name' => $user->name, 'email' => $user->email,
-                'activity' => 2, 'ratings' => 0, 'uploads' => 0, 'comments' => 2, 'logins' => 0,
+                'activity' => 2, 'ratings' => 0, 'downloads' => 0, 'uploads' => 0, 'comments' => 2, 'logins' => 0,
             ]);
 
         $this->getJson(route('api.admin.leaderboard', ['metric' => 'nope']))->assertUnprocessable();

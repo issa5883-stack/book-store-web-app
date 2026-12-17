@@ -26,6 +26,7 @@ class LeaderboardUserResource extends JsonResource
             'email' => $this->email,
             'activity' => (int) $this->activity_count,
             'ratings' => (int) $this->ratings_count,
+            'downloads' => (int) $this->downloads_count,
             'uploads' => (int) $this->books_count,
             'comments' => (int) $this->comments_count,
             'logins' => (int) $this->logins_count,

@@ -23,7 +23,7 @@ class User extends Authenticatable
     public const METRIC_ACTIVITY = 'activity';
 
     /** @var list<string> */
-    public const LEADERBOARD_METRICS = [self::METRIC_ACTIVITY, 'ratings', 'uploads', 'comments', 'logins'];
+    public const LEADERBOARD_METRICS = [self::METRIC_ACTIVITY, 'ratings', 'downloads', 'uploads', 'comments', 'logins'];
 
     /**
      * Get the attributes that should be cast.
@@ -55,6 +55,11 @@ class User extends Authenticatable
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
+    }
+
+    public function downloads(): HasMany
+    {
+        return $this->hasMany(Download::class);
     }
 
     public function logins(): HasMany
@@ -94,12 +99,12 @@ class User extends Authenticatable
         $column = match ($metric) {
             self::METRIC_ACTIVITY => 'activity_count',
             'uploads' => 'books_count',
-            'ratings', 'comments', 'logins' => $metric.'_count',
+            'ratings', 'downloads', 'comments', 'logins' => $metric.'_count',
         };
 
         $usersWithCounts = static::query()
             ->select(['id', 'name', 'email', 'created_at'])
-            ->withCount(['ratings', 'books', 'comments', 'logins']);
+            ->withCount(['ratings', 'downloads', 'books', 'comments', 'logins']);
 
         return static::query()
             ->fromSub($usersWithCounts, 'users')
@@ -117,13 +122,14 @@ class User extends Authenticatable
     /**
      * Site-wide totals shown above the leaderboards.
      *
-     * @return array{users: int, ratings: int, uploads: int, comments: int, logins: int}
+     * @return array{users: int, ratings: int, downloads: int, uploads: int, comments: int, logins: int}
      */
     public static function activityTotals(): array
     {
         return [
             'users' => static::count(),
             'ratings' => Rating::count(),
+            'downloads' => Download::count(),
             'uploads' => Book::whereNotNull('user_id')->count(),
             'comments' => Comment::count(),
             'logins' => Login::count(),

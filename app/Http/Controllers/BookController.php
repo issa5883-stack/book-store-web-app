@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -39,7 +40,10 @@ class BookController extends Controller
             'categories' => Category::count(),
         ];
 
-        return view('home', compact('popularBooks', 'latestBooks', 'userBooks', 'categories', 'popularAuthors', 'stats'));
+        $topDownloaders = User::leaderboard('downloads')->take(5)->get();
+        $topRaters = User::leaderboard('ratings')->take(5)->get();
+
+        return view('home', compact('popularBooks', 'latestBooks', 'userBooks', 'categories', 'popularAuthors', 'stats', 'topDownloaders', 'topRaters'));
     }
 
     public function index(Request $request): View
@@ -76,6 +80,11 @@ class BookController extends Controller
             ->paginate(10, pageName: 'comments_page')
             ->fragment('comments');
 
+        // The stars each comment author gave this book, keyed by user id.
+        $authorStars = $book->ratings()
+            ->whereIn('user_id', $comments->pluck('user_id')->unique())
+            ->pluck('stars', 'user_id');
+
         $relatedBooks = Book::approved()
             ->with('category')
             ->withRatingSummary()
@@ -85,7 +94,7 @@ class BookController extends Controller
             ->take(4)
             ->get();
 
-        return view('books.show', compact('book', 'relatedBooks', 'userStars', 'comments'));
+        return view('books.show', compact('book', 'relatedBooks', 'userStars', 'comments', 'authorStars'));
     }
 
     /**
@@ -98,11 +107,12 @@ class BookController extends Controller
         return Storage::disk('public')->response($book->pdf, str($book->title)->slug().'.pdf');
     }
 
-    public function download(Book $book): StreamedResponse
+    public function download(Request $request, Book $book): StreamedResponse
     {
         abort_unless($book->isApproved(), 404);
 
         $book->increment('downloads');
+        $request->user()->downloads()->create(['book_id' => $book->id]);
 
         return Storage::disk('public')->download($book->pdf, str($book->title)->slug().'.pdf');
     }

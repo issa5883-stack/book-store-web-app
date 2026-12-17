@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Download;
+use App\Models\Rating;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,6 +36,27 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('No books yet')
             ->assertDontSee('Popular books');
+    }
+
+    public function test_home_page_shows_the_top_five_users_without_their_emails(): void
+    {
+        $book = Book::factory()->create();
+        foreach (range(1, 6) as $downloads) {
+            $user = User::factory()->create(['name' => "Reader {$downloads}", 'email' => "reader{$downloads}@test.com"]);
+            Download::factory()->count($downloads)->for($user)->for($book)->create();
+        }
+        Rating::factory()->for($book)->for(User::factory()->create(['name' => 'Star Giver']))->create();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['Top users', 'Most downloads', 'Reader 6', '6 downloads', 'Reader 5', 'Reader 2', 'Most ratings', 'Star Giver', '1 rating'])
+            ->assertDontSee('Reader 1')
+            ->assertDontSee('@test.com');
+    }
+
+    public function test_home_page_hides_top_users_until_there_is_activity(): void
+    {
+        $this->get(route('home'))->assertOk()->assertDontSee('Top users');
     }
 
     public function test_public_pages_do_not_link_to_the_admin_area(): void
