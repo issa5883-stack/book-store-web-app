@@ -1,282 +1,197 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="BooksWeb logo" width="72">
+
 # BooksWeb
 
-BooksWeb is a free digital library built with Laravel. Visitors browse and download PDF books, registered users submit books of their own, and administrators review every submission before it goes public. The whole site is available in **English** and **Arabic** (with full right-to-left layout).
+**A free digital library for reading, sharing and reviewing PDF books, in English and Arabic.**
 
----
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PHP 8.4+](https://img.shields.io/badge/PHP-8.4+-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![PHPUnit 12](https://img.shields.io/badge/PHPUnit-12-1F6B3A)
+![License: MIT](https://img.shields.io/badge/License-MIT-1F6B3A)
 
-## Table of Contents
+[Features](#features) · [Quick start](#quick-start) · [Configuration](#configuration) · [How it works](#how-it-works) · [API](#json-api) · [Tests](#tests)
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Demo Accounts](#demo-accounts)
-- [How It Works](#how-it-works)
-- [Routes Overview](#routes-overview)
-- [Project Structure](#project-structure)
-- [Languages (English / Arabic)](#languages-english--arabic)
-- [Running Tests](#running-tests)
-- [Code Style](#code-style)
-- [License](#license)
+<br>
 
----
+<img src="public/assets/img/screenshots/home.png" alt="Home page with the search box and the most popular books" width="900">
+
+</div>
+
+## About
+
+Anyone can browse the library. Members read and download books, rate them, comment on them and submit their own. An administrator reviews every submission before it goes public.
+
+The whole interface works in English and Arabic, with a full right-to-left layout for Arabic.
+
+<div align="center">
+<img src="public/assets/img/screenshots/book-details.png" alt="Book page with cover, rating, download and read buttons, and details" width="900">
+</div>
 
 ## Features
 
-### Visitors
-- Browse approved books on the home page: popular, latest and community-submitted books.
-- Search by title or author, filter by category and source (library or users), and sort by newest, most popular or title.
-- View a book's details and download its PDF (downloads are counted).
+| Visitors | Members | Administrators |
+|---|---|---|
+| Browse popular, latest and community books | Read books online or download the PDF | Dashboard with library statistics |
+| Search by title or author | Rate books from 1 to 5 stars | Approve requests, or reject them with a reason |
+| Filter by category and source, and sort | Write, edit and delete their own comments | Add, edit and delete library books |
+| See ratings, comments and top members | Submit books and follow their status | Manage categories and users, and moderate comments |
+| Switch between English and Arabic | Sign in with a password or Google | Rank members by activity |
 
-### Registered users
-- Sign up and sign in.
-- Submit books (PDF up to 50 MB, optional cover image up to 4 MB).
-- Track each request in **My Books**: pending, approved or rejected (with the admin's reason).
-- Edit or delete a request until it is approved. An edited request goes back to review.
+Members also receive an email the first time they sign in.
 
-### Administrators
-- Separate admin sign-in and dashboard with library statistics.
-- Add, edit and delete library books directly (published right away).
-- Review user requests: approve, or reject with a reason.
-- Manage categories and registered users.
+## Tech stack
 
-### Interface
-- One centered, responsive card for sign-in and sign-up, with a show/hide password button, a Caps Lock warning, a password strength meter and a live "passwords match" check.
-- Each validation error appears under its own field.
-- Language switcher on every page.
+- **Backend:** PHP 8.4, Laravel 13, Laravel Socialite for Google sign-in
+- **Database:** MySQL, also used for sessions, cache and the queue
+- **Frontend:** Blade components and plain CSS in `public/css/app.css`, with no build step
+- **Quality:** PHPUnit 12 and Laravel Pint
 
----
+## Quick start
 
-## Tech Stack
+You need **PHP 8.4.1 or newer** (with `pdo_mysql`, `mbstring`, `openssl` and `fileinfo`), **Composer 2** and **MySQL 8**. Node.js is not required.
 
-| Layer | Technology |
-|---|---|
-| Backend | PHP 8.3+, Laravel 13 |
-| Database | MySQL (sessions, cache and queue use the database driver) |
-| Views | Blade templates and Blade components |
-| Styling | Hand-written CSS in `public/css/app.css` (no build step required) |
-| Fonts | Geist (English), Cairo (Arabic) from Google Fonts |
-| Testing | PHPUnit 12 |
-| Code style | Laravel Pint |
+**1. Get the code and install the packages**
 
----
+```bash
+git clone https://github.com/issa5883-stack/book-store-web-app.git booksweb
+cd booksweb
+composer install
+```
 
-## Requirements
+**2. Create your environment file**
 
-- PHP **8.3 or newer** with the usual Laravel extensions (`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, …)
-- Composer 2
-- MySQL 8 (or MariaDB)
-- Node.js and npm are **optional**. The pages load plain CSS from `public/`, so no frontend build is needed to run the site.
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
----
+**3. Create a MySQL database named `booksweb`**, then set `DB_USERNAME` and `DB_PASSWORD` in `.env`.
 
-## Installation
+**4. Prepare the data and start the site**
 
-1. **Clone the repository**
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-   ```bash
-   git clone https://github.com/issa5883-stack/book-store-web-app.git booksweb
-   cd booksweb
-   ```
+Open <http://localhost:8000>.
 
-2. **Install PHP dependencies**
+To fill the books with sample ratings and comments, also run:
 
-   ```bash
-   composer install
-   ```
+```bash
+php artisan db:seed --class=DemoReviewsSeeder
+```
 
-3. **Create the environment file and app key**
-
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-4. **Create the database and set the connection** in `.env`:
-
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=booksweb
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-5. **Run the migrations and seed demo data**
-
-   ```bash
-   php artisan migrate --seed
-   ```
-
-   This creates an admin, a test user, the book categories and a set of demo books.
-
-6. **Link the storage folder** so uploaded PDFs and covers are reachable:
-
-   ```bash
-   php artisan storage:link
-   ```
-
-7. **Start the server**
-
-   ```bash
-   php artisan serve
-   ```
-
-   Open <http://localhost:8000>.
-
----
-
-## Demo Accounts
-
-Created by `php artisan db:seed`. **For local development only. Change or remove them before deploying.**
+### Demo accounts
 
 | Role | Sign-in page | Email | Password |
 |---|---|---|---|
 | Administrator | `/admin/login` | `admin@example.com` | `Admin@12345` |
-| User | `/login` | `user@example.com` | `User@12345` |
+| Member | `/login` | `user@example.com` | `User@12345` |
 
----
+> [!WARNING]
+> These accounts are for local development. Change or remove them before you deploy.
 
-## How It Works
+## Configuration
 
-### Book life cycle
+All settings live in `.env`, which Git ignores. Keep passwords and keys there, and never put real values in `.env.example`.
 
+### Google sign-in (optional)
+
+1. Create an OAuth client of type *Web application* in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
+2. Add `http://localhost:8000/auth/google/callback` as an authorized redirect URI.
+3. Fill in `.env`:
+
+   ```env
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   ```
+
+`APP_URL` must match the address you open in the browser, because the redirect address is built from it.
+
+### Email
+
+By default, emails are written to `storage/logs/laravel.log`. To send real ones, set `MAIL_MAILER=smtp` and the other `MAIL_*` values.
+
+### Before you deploy
+
+- Set `APP_ENV=production` and `APP_DEBUG=false`.
+- Set `APP_URL` to the real address, and add its callback URL to the Google client.
+- Replace the demo accounts.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Member submits a book] --> B(Pending)
+    B -->|Admin approves| C(Approved and public)
+    B -->|Admin rejects| D(Rejected with a reason)
+    D -->|Member edits| B
+    E[Admin adds a book] --> C
 ```
- User submits a book ──► pending ──► Admin approves ──► approved (public)
-                            │
-                            └──────► Admin rejects  ──► rejected (reason shown to the user)
 
- User edits a pending or rejected request ──► back to pending
- Admin adds a book ──────────────────────────► approved immediately
-```
+- Only approved books are visible to the public.
+- Members can edit or delete a request until it is approved.
+- PDFs can be up to 50 MB and covers up to 4 MB. Both are stored under `storage/app/public`.
+- Members and administrators have separate tables and separate sign-in pages.
 
-Every book has a **source**:
-
-- `admin`: added by an administrator (the library's own books)
-- `user`: submitted by a registered user
-
-Only `approved` books are shown to the public.
-
-### Authentication
-
-| Who | Guard / check | Middleware |
-|---|---|---|
-| Users | Laravel's default `web` guard (`users` table) | `auth`, `guest` |
-| Administrators | Separate `admins` table; the admin's id is kept in the session | `admin` (`App\Http\Middleware\AdminAuth`) |
-
-### Files
-
-Uploaded files are stored on the `public` disk:
-
-- PDFs: `storage/app/public/books`
-- Covers: `storage/app/public/covers`
-
----
-
-## Routes Overview
-
-| Area | Method & URL | Description |
-|---|---|---|
-| Public | `GET /` | Home page |
-| | `GET /books` | Browse, search and filter books |
-| | `GET /books/{book}` | Book details |
-| | `GET /books/{book}/download` | Download the PDF |
-| | `GET /language/{locale}` | Switch language (`en` / `ar`) |
-| Guests | `GET/POST /sign_up` | Create an account |
-| | `GET/POST /login` | Sign in |
-| Users | `/my-books` (resource, no `show`) | Submit and manage book requests |
-| | `POST /logout` | Sign out |
-| Admin | `GET/POST /admin/login` | Admin sign in |
-| | `GET /admin/dashboard` | Dashboard |
-| | `/admin/books` (resource, no `show`) | Manage library books |
-| | `GET /admin/requests`, `/admin/requests/{book}` | Review requests |
-| | `PATCH /admin/requests/{book}/approve` · `/reject` | Approve or reject |
-| | `/admin/categories` | Manage categories |
-| | `/admin/users` | List and delete users |
-
-Run `php artisan route:list --except-vendor` for the full list.
-
----
-
-## Project Structure
+## Project structure
 
 ```
 app/
-├── Http/
-│   ├── Controllers/
-│   │   ├── AuthController.php         # user sign up / sign in / logout
-│   │   ├── BookController.php         # public library
-│   │   ├── UserBookController.php     # "My Books" requests
-│   │   ├── AdminController.php        # admin sign in, dashboard
-│   │   ├── LanguageController.php     # language switch
-│   │   └── Admin/                     # books, requests, categories, users
-│   ├── Middleware/
-│   │   ├── AdminAuth.php              # protects /admin
-│   │   └── SetLocale.php              # applies the chosen language
-│   └── Requests/BookRequest.php       # book upload validation
-└── Models/                            # Admin, Book, Category, User
-
-database/
-├── migrations/
-├── factories/
-└── seeders/                           # AdminSeeder, CategorySeeder, DatabaseSeeder
-
-lang/
-├── ar.json                            # Arabic translations of the interface
-├── ar/                                # Arabic validation messages
-└── en/
-
-public/css/app.css                     # the site's stylesheet
-
-resources/views/
-├── layouts/                           # app, admin, auth
-├── components/                        # book-card, icon, flash, auth-field, …
-├── partials/                          # shared scripts, form fields, pagination
-├── auth/                              # sign_in, sign_up
-├── admin/                             # admin pages
-├── books/                             # public library pages
-└── my-books/                          # user requests
-
-tests/Feature/                         # feature tests
+├── Http/Controllers/        Public pages, accounts, ratings and comments
+│   ├── Admin/               Admin area
+│   └── Api/                 JSON API
+├── Http/Requests/           Validation rules
+├── Listeners/, Mail/        Login tracking and the first sign-in email
+├── Models/                  Book, Category, User, Admin, Rating, Comment, …
+└── Policies/                Who may change a comment
+database/                    Migrations, factories and seeders
+lang/                        English and Arabic translations
+public/css/app.css           Site styles
+resources/views/             Blade pages, layouts and components
+routes/                      web.php and api.php
+tests/Feature/               Feature tests
 ```
 
----
+## JSON API
 
-## Languages (English / Arabic)
+The API serves the site's own pages. It uses the website session and CSRF protection, not tokens.
 
-- Supported languages are defined in `config/app.php` under `supported_locales`, each with its text direction (`ltr` / `rtl`).
-- The chosen language is stored in the session and applied by the `SetLocale` middleware.
-- Interface text is wrapped in `__('...')`. English text is the key, and the Arabic version lives in `lang/ar.json`.
+| Method | Endpoint | Access |
+|---|---|---|
+| `GET` | `/api/v1/books/{book}/rating` | Public |
+| `PUT` | `/api/v1/books/{book}/rating` | Members |
+| `GET` | `/api/v1/books/{book}/comments` | Public |
+| `POST` | `/api/v1/books/{book}/comments` | Members |
+| `PATCH`, `DELETE` | `/api/v1/comments/{comment}` | Comment author |
+| `GET` | `/api/v1/admin/statistics` | Administrators |
+| `GET` | `/api/v1/admin/leaderboard` | Administrators |
 
-To add a new string, write it in English in the view with `__('Your text')`, then add its translation to `lang/ar.json`.
+For every route in the project, run `php artisan route:list --except-vendor`.
 
----
+## Translations
 
-## Running Tests
+Write interface text in English inside `__('...')`, then add the Arabic version to `lang/ar.json`. Languages and their text direction are defined under `supported_locales` in `config/app.php`.
 
-The tests run on an in-memory SQLite database (see `phpunit.xml`), so they never touch your MySQL data. The PHP `pdo_sqlite` extension is required.
+## Tests
+
+Tests use an in-memory SQLite database, so your MySQL data is never touched. They need the `pdo_sqlite` extension.
 
 ```bash
-php artisan test            # the whole suite
-php artisan test --compact  # shorter output
-php artisan test --filter=AuthPagesTest
+php artisan test --compact
 ```
 
-Covered areas include the book submission and review flow, the home page, book sources, category seeding, language switching and the authentication pages.
-
----
-
-## Code Style
-
-PHP code follows the Laravel preset of [Laravel Pint](https://laravel.com/docs/pint):
+Format the PHP code with:
 
 ```bash
 vendor/bin/pint
 ```
 
----
-
 ## License
 
-This project is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT license](https://opensource.org/licenses/MIT).
