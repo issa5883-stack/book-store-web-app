@@ -12,7 +12,7 @@
 ![PHPUnit 12](https://img.shields.io/badge/PHPUnit-12-1F6B3A)
 ![License: MIT](https://img.shields.io/badge/License-MIT-1F6B3A)
 
-[Features](#features) · [Quick start](#quick-start) · [Configuration](#configuration) · [How it works](#how-it-works) · [API](#json-api) · [Tests](#tests)
+[Features](#features) · [Quick start](#quick-start) · [Configuration](#configuration) · [How it works](#how-it-works) · [Tests](#tests)
 
 <br>
 
@@ -144,8 +144,7 @@ flowchart LR
 ```
 app/
 ├── Http/Controllers/        Public pages, accounts, ratings and comments
-│   ├── Admin/               Admin area
-│   └── Api/                 JSON API
+│   └── Admin/               Admin area
 ├── Http/Requests/           Validation rules
 ├── Listeners/, Mail/        Login tracking and the first sign-in email
 ├── Models/                  Book, Category, User, Admin, Rating, Comment, …
@@ -154,23 +153,9 @@ database/                    Migrations, factories and seeders
 lang/                        English and Arabic translations
 public/css/app.css           Site styles
 resources/views/             Blade pages, layouts and components
-routes/                      web.php and api.php
+routes/                      Web routes (web.php)
 tests/Feature/               Feature tests
 ```
-
-## JSON API
-
-The API serves the site's own pages. It uses the website session and CSRF protection, not tokens.
-
-| Method | Endpoint | Access |
-|---|---|---|
-| `GET` | `/api/v1/books/{book}/rating` | Public |
-| `PUT` | `/api/v1/books/{book}/rating` | Members |
-| `GET` | `/api/v1/books/{book}/comments` | Public |
-| `POST` | `/api/v1/books/{book}/comments` | Members |
-| `PATCH`, `DELETE` | `/api/v1/comments/{comment}` | Comment author |
-| `GET` | `/api/v1/admin/statistics` | Administrators |
-| `GET` | `/api/v1/admin/leaderboard` | Administrators |
 
 For every route in the project, run `php artisan route:list --except-vendor`.
 

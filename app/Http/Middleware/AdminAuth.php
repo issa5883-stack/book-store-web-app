@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Allows the request only when an admin is logged in (session "admin_id"),
  * and shares the current admin with every view as $currentAdmin.
- * Others are sent to the admin sign-in page; API requests get 401 (guest) or 403 (regular user).
+ * Others are sent to the admin sign-in page; JSON requests get 401 (guest) or 403 (regular user).
  */
 class AdminAuth
 {
@@ -22,7 +22,7 @@ class AdminAuth
         if (! $admin) {
             $request->session()->forget('admin_id');
 
-            if ($request->expectsJson() || $request->is('api/*')) {
+            if ($request->expectsJson()) {
                 abort($request->user() ? 403 : 401, __('Please sign in as an administrator.'));
             }
 
